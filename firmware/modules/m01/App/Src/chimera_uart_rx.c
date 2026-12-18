@@ -15,6 +15,7 @@ void ChimeraUartRx_Init(ChimeraUartRx *rx)
     rx->overflow = false;
     rx->discarding = false;
     rx->resume_armed = false;
+    rx->overflow_count = 0U;
 }
 
 void ChimeraUartRx_OnByte(ChimeraUartRx *rx, uint8_t byte)
@@ -35,6 +36,7 @@ void ChimeraUartRx_OnByte(ChimeraUartRx *rx, uint8_t byte)
     {
         rx->overflow = true;
         rx->discarding = true;
+        rx->overflow_count++;
     }
 }
 

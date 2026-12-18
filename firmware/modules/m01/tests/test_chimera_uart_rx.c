@@ -16,6 +16,8 @@ int main(void)
     ChimeraUartRx_Init(&rx);
     ChimeraInput_Init(&input);
 
+    assert(rx.overflow_count == 0U);
+
     // Fill all 63 usable slots
     for (size_t i = 0;
          i < CHIMERA_RX_BUFFER_SIZE - 1;
@@ -32,6 +34,7 @@ int main(void)
     assert(rx.overflow == true);
     assert(rx.discarding == true);
     assert(ChimeraUartRx_CanExecute(&rx) == false);
+    assert(rx.overflow_count == 1U);
 
     // Terminator before acknowledgement is ignored
     ChimeraUartRx_OnByte(&rx, '\r');
@@ -46,6 +49,7 @@ int main(void)
     assert(rx.discarding == true);
     assert(rx.resume_armed == true);
     assert(rx.queue.head == rx.queue.tail);
+    assert(rx.overflow_count == 1U);
 
     // First command after acknowledgement is discarded
     const char *discarded = "PING\r";
@@ -77,6 +81,18 @@ int main(void)
     assert(result == CHIMERA_INPUT_READY);
     assert(strcmp(input.command, "PING") == 0);
     assert(ChimeraUartRx_CanExecute(&rx) == true);
+
+    // Simulate another overflow scenario
+    for (size_t i = 0;
+        i < CHIMERA_RX_BUFFER_SIZE;
+        i++)
+    {
+        ChimeraUartRx_OnByte(&rx, 'X');
+    }
+
+    assert(rx.overflow == true);
+    assert(rx.discarding == true);
+    assert(rx.overflow_count == 2U);
 
     printf("PASS: UART overflow recovery\n");
 

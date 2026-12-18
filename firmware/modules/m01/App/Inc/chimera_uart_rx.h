@@ -16,6 +16,7 @@ typedef struct
     volatile bool overflow;
     volatile bool discarding;
     volatile bool resume_armed;
+    volatile uint32_t overflow_count;
 } ChimeraUartRx;
 
 void ChimeraUartRx_Init(ChimeraUartRx *rx);
